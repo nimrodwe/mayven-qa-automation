@@ -1,0 +1,61 @@
+name: tests
+
+# Each test runs when the automation plan says ("מתי היא רצה"), by its pytest marker:
+#   push / pull request  -> code_change  purchase, pickup, coupon, terms
+#   every day            -> daily        split payments, customer details
+#   manual: release      -> release      purchase, pickup, split payments, coupon
+#   manual: sale_day     -> sale_day     purchase, pickup, coupon (also before a campaign)
+#   manual: all          -> every test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * *"  # every day at 04:00 UTC (06:00/07:00 in Israel)
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Which tests to run
+        type: choice
+        options: [release, sale_day, all]
+        default: release
+      base_url:
+        description: Store address to test, e.g. a staging site (empty = the store file in the repo)
+        required: false
+        default: ""
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the tests for this run
+        id: pick
+        run: |
+          case "${{ github.event_name }}" in
+            push|pull_request) marker=code_change ;;
+            schedule)          marker=daily ;;
+            workflow_dispatch) marker="${{ inputs.run }}" ;;
+          esac
+          if [ "$marker" = "all" ]; then args=""; else args="-m $marker"; fi
+          echo "Running: ${marker}"
+          echo "args=${args}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the test image
+        run: docker build -t mayven-qa .
+
+      - name: Run the tests
+        run: >
+          docker run --rm
+          -e BASE_URL="${{ inputs.base_url }}"
+          -v "$PWD/allure-results:/app/allure-results"
+          mayven-qa ${{ steps.pick.outputs.args }}
+
+      - name: Upload Allure results (screenshots and traces of failures included)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results

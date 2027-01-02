@@ -1,0 +1,60 @@
+{
+  "store_rules": {
+    "shipping_fee": 29,
+    "pickup_fee": 15,
+    "free_shipping_from": 199,
+    "coupon_percent": 10,
+    "max_payments": 3,
+    "max_payments_large_order": 6,
+    "large_order_from": 300
+  },
+
+  "customer": {
+    "name": "ישראלה ישראלי",
+    "phone": "0521234567",
+    "email": "qa.test@example.com",
+    "city": "תל אביב",
+    "street": "הרצל 1"
+  },
+
+  "admin_product_name": "מוצר בדיקה",
+  "validation_product": "קרם לחות יומי",
+  "courier_shipping": "שליח עד הבית",
+
+  "test_cases": {
+    "purchase": [
+      {"case": "product on sale", "product_type": "sale"},
+      {"case": "product set", "product_type": "set"},
+      {"case": "plain product at 198", "price": 198},
+      {"case": "plain product at 199", "price": 199}
+    ],
+    "bad_input": [
+      {"case": "full name is missing", "field": "name", "value": ""},
+      {"case": "phone is missing", "field": "phone", "value": ""},
+      {"case": "email is missing", "field": "email", "value": ""},
+      {"case": "city is missing", "field": "city", "value": ""},
+      {"case": "street is missing", "field": "street", "value": ""},
+      {"case": "email has no domain", "field": "email", "value": "qa.test@"},
+      {"case": "phone does not start with 05", "field": "phone", "value": "0421234567"},
+      {"case": "phone has 9 digits, not 10", "field": "phone", "value": "052123456"}
+    ],
+    "split_payment": [
+      {"case": "2 sets, 1 payment", "product_type": "set", "quantity": 2, "payments": 1},
+      {"case": "2 sets, 2 payments", "product_type": "set", "quantity": 2, "payments": 2},
+      {"case": "2 sets, 3 payments", "product_type": "set", "quantity": 2, "payments": 3},
+      {"case": "2 sets, 4 payments", "product_type": "set", "quantity": 2, "payments": 4},
+      {"case": "2 sets, 5 payments", "product_type": "set", "quantity": 2, "payments": 5},
+      {"case": "2 sets, 6 payments", "product_type": "set", "quantity": 2, "payments": 6}
+    ],
+    "pickup": [
+      {"case": "order of 198", "price": 198},
+      {"case": "order of 199", "price": 199}
+    ],
+    "coupon": [
+      {"case": "plain product, code typed WELCOME10", "code": "WELCOME10", "product_type": "plain"},
+      {"case": "plain product, code typed welcome10", "code": "welcome10", "product_type": "plain"},
+      {"case": "product on sale, code typed welcome10", "code": "welcome10", "product_type": "sale"},
+      {"case": "set, code typed welcome10", "code": "welcome10", "product_type": "set"}
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+pytest==9.2.0
+pytest-playwright==0.10.0
+playwright==1.66.1
+allure-pytest==2.17.0
+pytest-check==3.3.0
