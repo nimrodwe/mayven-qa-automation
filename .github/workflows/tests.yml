@@ -24,6 +24,17 @@ on:
         required: false
         default: ""
 
+# The Allure report of the latest run on main is published to GitHub Pages:
+#   https://nimrodwe.github.io/mayven-qa-automation/
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -59,3 +70,35 @@ jobs:
         with:
           name: allure-results
           path: allure-results
+
+      - name: Build the Allure report (keeps the trend of earlier runs)
+        if: always()
+        run: |
+          site=https://nimrodwe.github.io/mayven-qa-automation
+          run_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          sudo chown -R "$USER" allure-results
+          mkdir -p allure-results/history
+          for f in history history-trend duration-trend retry-trend categories-trend; do
+            curl -sf "$site/history/$f.json" -o "allure-results/history/$f.json" || true
+          done
+          echo "{\"name\":\"GitHub Actions\",\"type\":\"github\",\"buildName\":\"run #${{ github.run_number }} (${{ github.event_name }})\",\"buildUrl\":\"$run_url\",\"reportUrl\":\"$site/\"}" > allure-results/executor.json
+          npm install -g allure-commandline --silent
+          allure generate allure-results --clean -o allure-report
+
+      - name: Hand the report to GitHub Pages
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+  report:
+    needs: tests
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish the Allure report
+        id: deploy
+        uses: actions/deploy-pages@v4

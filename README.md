@@ -6,6 +6,9 @@ The store (`site/practice-store.html`) is a single HTML file that the tests open
 The automation plan – which 6 store rules are tested, why, in what order and when each runs – is in
 [`docs/automation-plan.pdf`](docs/automation-plan.pdf) (Hebrew).
 
+**Latest CI run:** [Allure report](https://nimrodwe.github.io/mayven-qa-automation/) ·
+[all runs on GitHub Actions](https://github.com/nimrodwe/mayven-qa-automation/actions/workflows/tests.yml)
+
 ## Run it
 
 ```powershell
@@ -45,7 +48,11 @@ by its pytest marker:
 | Anything else – Run workflow → `all` | – | every test |
 
 A manual run can also take a store address (`base_url`), e.g. a staging site.
-The Allure results (with screenshots and traces of failures) are uploaded as the `allure-results` artifact.
+After every run on `main` the Allure report is published to
+**[nimrodwe.github.io/mayven-qa-automation](https://nimrodwe.github.io/mayven-qa-automation/)** – it shows the latest run,
+a trend of earlier runs, and a link back to the run on GitHub Actions (Overview → Executors).
+The raw results (with screenshots and traces of failures) are also kept as the `allure-results` artifact of each run.
+Pull requests run the tests but do not replace the published report.
 The run is red while the store has the bugs listed below.
 
 Run against a hosted environment instead of the local file:
